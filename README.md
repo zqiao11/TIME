@@ -12,6 +12,10 @@ TIME is a task-centric time series forecasting benchmark comprising various fres
 
 ## 📅 Update Log
 
+### 2026 Nov
+* Upgrade the TIME leaderboard with richer model metadata (URL and organization), tag filtering ([Issue #15](https://github.com/zqiao11/TIME/issues/15)), and enhanced per-window visualization (simultaneous visualization of multiple models and selectable history lengths).
+* Add a required `metadata.yaml` template for new leaderboard submissions.
+
 ### 2026 June
 * Release the camera-ready version on [arxiv](https://arxiv.org/abs/2602.12147) and [OpenReview](https://openreview.net/forum?id=79TgfXHbsK).
 * Add MSTL as an option for tsfeature computation (STL remains the default, as used in the paper).
@@ -67,18 +71,6 @@ nohup bash scripts/run_chronos2.sh > run_chronos2.txt 2>&1 &
 ```
 
 For each task, window-level predictions (quantiles) and metrics will be saved in `output/results/{model_name}/{dataset}/{freq}/{term}/`.
-
-### Reproduce t0-gamma results
-
-The `t0-gamma` results use the PyTorch runtime (`tfc-t0>=0.6.0`).
-
-```bash
-export TIME_DATASET=/path/to/Real-TSF/TIME
-bash scripts/run_t0_gamma.sh                # all 98 configured tasks
-# Or select a task: bash scripts/run_t0_gamma.sh --dataset Coastal_T_S/20T --terms short
-```
-
-Outputs go to the git-ignored `output/results/t0_gamma/`. To submit them to the leaderboard, follow [Submit Results to TIME Leaderboard](#submit-results-to-time-leaderboard) below, using `model_name = "t0_gamma"` and `path_in_repo = "results/t0_gamma"`. Do not commit prediction files to this code repository.
 
 ### Compute Overall Metrics
 
@@ -158,6 +150,23 @@ To add a new model, follow these steps:
 ### Submit Results to TIME Leaderboard
 
    Once your evaluation is complete and you are ready to feature on the TIME leaderboard:
+   - Add a required `metadata.yaml` file to `output/results/{model_name}/` (see [this example](https://huggingface.co/datasets/Real-TSF/TIME-Output/blob/main/results/ChakraTS-OS-10M/metadata.yaml)):
+      ```yaml
+      name: Example Model
+      organization: Example Lab
+      url: https://huggingface.co/example/model
+      tags:
+        agentic: false
+        ensemble: false
+        zero-shot: true
+        closed-api: false
+      ```
+      The results directory name is used as the internal model ID. Keep every tag
+      option and set each one explicitly to `true` or `false`. The single `url`
+      may point to a Hugging Face model page, paper, or official model page. See
+      the [TIME-Output dataset card](https://huggingface.co/datasets/Real-TSF/TIME-Output)
+      for the tag definitions and complete metadata specification.
+
    - Open a Pull Request to upload your `output/results/{model_name}/` folder to the [TIME-Output repository](https://huggingface.co/datasets/Real-TSF/TIME-Output/tree/main/results) on Hugging Face.
       ```python
       from huggingface_hub import HfApi
@@ -175,7 +184,7 @@ To add a new model, follow these steps:
          create_pr=True
       )
       ```
-   - The results will be automatically included in the leaderboard after review
+   - The results will be automatically included in the leaderboard after review.
    - To ensure reproducibility, we highly recommend contributing your experiment code and execution scripts to this GitHub repository.
 
 ## 📊 Datasets and TSfeatures
@@ -222,10 +231,11 @@ We also extend our sincere gratitude to the authors of the evaluated TSFMs for o
 
 If you find this benchmark useful, please consider citing:
 ```
-@article{qiao2026s,
-  title={It's TIME: Towards the Next Generation of Time Series Forecasting Benchmarks},
-  author={Qiao, Zhongzheng and Pan, Sheng and Wang, Anni and Zhukova, Viktoriya and Liu, Yong and Jiang, Xudong and Wen, Qingsong and Long, Mingsheng and Jin, Ming and Liu, Chenghao},
-  journal={arXiv preprint arXiv:2602.12147},
-  year={2026}
+@inproceedings{qiao2026its,
+  title={It's {TIME}: Towards the Next Generation of Time Series Forecasting Benchmarks},
+  author={Zhongzheng Qiao and Sheng Pan and Anni Wang and Viktoriya Zhukova and Yong Liu and Xudong Jiang and Qingsong Wen and Mingsheng Long and Ming Jin and Chenghao Liu},
+  booktitle={Forty-third International Conference on Machine Learning},
+  year={2026},
+  url={https://openreview.net/forum?id=79TgfXHbsK}
 }
 ```
