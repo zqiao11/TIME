@@ -93,7 +93,7 @@ def safe_parse_datetime(series: pd.Series) -> pd.Series:
     """
     try:
         # Step 1: try pandas auto parsing
-        return pd.to_datetime(series, infer_datetime_format=True, dayfirst=False)
+        return pd.to_datetime(series, dayfirst=False)
     except Exception:
         pass
 
